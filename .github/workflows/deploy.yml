@@ -24,7 +24,15 @@ jobs:
 
       - name: Sync static files to S3
         run: |
-             aws s3 sync . s3://$S3_BUCKET --delete --exclude ".git/*" --exclude ".github/*" --exclude "README.md" --exclude ".env.example" --exclude ".gitignore"
+             # Upload only what the site uses: notes, scripts, backups, client drafts and Finder "… 2" duplicates stay out.
+             aws s3 sync . s3://$S3_BUCKET --delete \
+               --exclude ".git/*" --exclude ".github/*" --exclude "README.md" --exclude ".env.example" --exclude ".gitignore" \
+               --exclude "*.md" --exclude "*.py" --exclude "*.sh" --exclude "*.ts" \
+               --exclude "backups/*" --exclude "build_backups/*" --exclude "docs/*" \
+               --exclude "generate-clients.js" --exclude "purgecss.config.js" \
+               --exclude "styles_backup_before_mobile_fix.css" --exclude "styles_before_png_background_fix.css" \
+               --exclude "client.html" \
+               --exclude "images/clients/* 2.*" --exclude "images/clients/*.pdf" --exclude "images/clients/*Screenshot*"
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

@@ -11,32 +11,8 @@ const path = require('path');
 // Read clients data
 const clientsData = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/clients.json'), 'utf8'));
 
-// Copy all client images
-clientsData.forEach(client => {
-  const clientFolder = client.slug.toUpperCase().replace(/-/g, ' ');
-  const sourcePath = path.join(__dirname, '../html-static-test/public/clients', clientFolder);
-  const destPath = path.join(__dirname, 'images/clients', clientFolder);
-  
-  // Create destination folder
-  if (!fs.existsSync(destPath)) {
-    fs.mkdirSync(destPath, { recursive: true });
-  }
-  
-  // Copy all files from source to destination
-  if (fs.existsSync(sourcePath)) {
-    const files = fs.readdirSync(sourcePath);
-    files.forEach(file => {
-      const src = path.join(sourcePath, file);
-      const dest = path.join(destPath, file);
-      if (fs.statSync(src).isFile()) {
-        fs.copyFileSync(src, dest);
-        console.log(`Copied: ${file} for ${client.name}`);
-      }
-    });
-  } else {
-    console.warn(`Warning: Source folder not found for ${client.name}: ${sourcePath}`);
-  }
-});
+// Client images live in this repo under images/clients/<FOLDER>/ and are referenced
+// from data/clients.json as "/clients/<FOLDER>/<file>". Add new images there before running this.
 
 // Generate HTML for each client
 function generateClientHTML(client) {
@@ -311,6 +287,39 @@ clientsData.forEach(client => {
   fs.writeFileSync(path.join(__dirname, filename), html);
   console.log(`Generated: ${filename}`);
 });
+
+// Keep the field and client lists embedded in works.html in sync with data/
+function updateWorksPage() {
+  const worksPath = path.join(__dirname, 'works.html');
+  const fieldsData = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/fields.json'), 'utf8'));
+  const j = JSON.stringify;
+  const fieldsBlock = fieldsData
+    .map(f => `      {"id": ${j(f.id)}, "name": ${j(f.name)}}`)
+    .join(',\n');
+  const clientsBlock = clientsData
+    .map(c => `      {"slug": ${j(c.slug)}, "name": ${j(c.name)}, "fields": [${(c.fields || []).map(x => j(x)).join(', ')}]}`)
+    .join(',\n');
+
+  const fieldsRe = /(window\.FIELDS_DATA = \[\n)[\s\S]*?(\n    \];)/;
+  const clientsRe = /(window\.CLIENTS_DATA = \[\n)[\s\S]*?(\n    \];)/;
+  const before = fs.readFileSync(worksPath, 'utf8');
+  if (!fieldsRe.test(before) || !clientsRe.test(before)) {
+    console.error('Could not find FIELDS_DATA / CLIENTS_DATA in works.html; works page not updated.');
+    process.exitCode = 1;
+    return;
+  }
+  const after = before
+    .replace(fieldsRe, (_, open, close) => open + fieldsBlock + close)
+    .replace(clientsRe, (_, open, close) => open + clientsBlock + close);
+  if (after !== before) {
+    fs.writeFileSync(worksPath, after);
+    console.log('Updated: works.html client and field lists');
+  } else {
+    console.log('works.html client and field lists already up to date');
+  }
+}
+
+updateWorksPage();
 
 console.log('\nAll client pages generated successfully!');
 
