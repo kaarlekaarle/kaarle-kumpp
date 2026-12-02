@@ -1,0 +1,9 @@
+// Cloudflare deploy settings: the site is served as static files straight from this folder.
+// Files listed in .assetsignore are left out.
+{
+  "name": "kaarle-kumpp",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "."
+  }
+}
