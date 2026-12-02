@@ -22,17 +22,27 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_REGION: eu-west-1
 
-      - name: Sync static files to S3
+      - name: Sync static files to S3 and remove non-site files
         run: |
-             # Upload only what the site uses: notes, scripts, backups, client drafts and Finder "… 2" duplicates stay out.
+             # Files the site doesn't use: notes, scripts, backups, client drafts and Finder "… 2" duplicates.
+             # They are never uploaded, and copies left in the bucket by earlier deploys are removed.
+             NOT_SITE=(
+               "*.md" "*.py" "*.sh" "*.ts"
+               "backups/*" "build_backups/*" "docs/*"
+               "generate-clients.js" "purgecss.config.js"
+               "styles_backup_before_mobile_fix.css" "styles_before_png_background_fix.css"
+               "client.html"
+               "images/clients/* 2.*" "images/clients/*.pdf" "images/clients/*Screenshot*"
+             )
+             EXCLUDES=(); INCLUDES=()
+             for p in "${NOT_SITE[@]}"; do EXCLUDES+=(--exclude "$p"); INCLUDES+=(--include "$p"); done
+
              aws s3 sync . s3://$S3_BUCKET --delete \
                --exclude ".git/*" --exclude ".github/*" --exclude "README.md" --exclude ".env.example" --exclude ".gitignore" \
-               --exclude "*.md" --exclude "*.py" --exclude "*.sh" --exclude "*.ts" \
-               --exclude "backups/*" --exclude "build_backups/*" --exclude "docs/*" \
-               --exclude "generate-clients.js" --exclude "purgecss.config.js" \
-               --exclude "styles_backup_before_mobile_fix.css" --exclude "styles_before_png_background_fix.css" \
-               --exclude "client.html" \
-               --exclude "images/clients/* 2.*" --exclude "images/clients/*.pdf" --exclude "images/clients/*Screenshot*"
+               "${EXCLUDES[@]}"
+
+             # sync --delete never touches excluded files, so remove the ones uploaded before they were excluded.
+             aws s3 rm s3://$S3_BUCKET/ --recursive --exclude "*" "${INCLUDES[@]}"
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
