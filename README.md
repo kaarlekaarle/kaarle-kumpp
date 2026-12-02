@@ -52,9 +52,12 @@ python3 -m http.server 8000
 ```
 
 ### Adding New Client Projects
-1. Add client data to `data/clients.json`
-2. Run the generation script: `node generate-clients.js`
-3. Commit and push changes
+1. Put the client's images in `images/clients/<FOLDER>/`
+2. Add client data to `data/clients.json` (and any new field to `data/fields.json`)
+3. Run the generation script: `node generate-clients.js`
+   - regenerates every `client-*.html` page
+   - updates the client and field lists embedded in `works.html`
+4. Commit and push changes
 
 ### File Structure Requirements
 - All HTML files must be in the root directory
