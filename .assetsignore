@@ -5,6 +5,7 @@
 .DS_Store
 .assetsignore
 wrangler.jsonc
+.wrangler
 node_modules
 
 *.md
