@@ -1,4 +1,4 @@
-# Files Cloudflare should NOT publish (same list as the S3 deploy excludes).
+# Files Cloudflare should NOT publish.
 .git
 .github
 .gitignore

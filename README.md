@@ -27,17 +27,22 @@ This repository contains the production-ready static HTML version of the website
 - `icon.svg` - Site favicon
 
 ### Deployment
-- `.github/workflows/deploy.yml` - GitHub Actions workflow for AWS S3 deployment
+- `wrangler.jsonc` - Cloudflare deploy settings
+- `.assetsignore` - Files that are not published to the site
 
 ## 🚀 Deployment
 
-The website is automatically deployed to AWS S3 via GitHub Actions when changes are pushed to the `main` branch.
+The website is hosted on Cloudflare (Worker `kaarle-kumpp`) and deployed automatically when changes are pushed to the `main` branch.
 
 ### Deployment Process
 1. Changes are pushed to `main` branch
-2. GitHub Actions workflow triggers
-3. Files are synced to S3 bucket `kaarle-kumpp`
-4. CloudFront CDN serves the updated content
+2. Cloudflare, connected to this GitHub repository, runs `npx wrangler deploy`
+3. Everything except the files listed in `.assetsignore` is published
+4. Cloudflare serves the updated content at kaarlekumpp.fi and www.kaarlekumpp.fi
+
+### Domain
+- Registrar: Zoner
+- DNS: Cloudflare
 
 ## 🛠️ Development
 
@@ -80,7 +85,7 @@ See `CSS_GUIDE.md` for the styling system, tokens, layout model, build process, 
 
 - **No Build Process**: Pure HTML/CSS/JavaScript
 - **No Dependencies**: No Node.js or package managers required
-- **CDN Hosted**: Served via AWS CloudFront for global performance
+- **CDN Hosted**: Served via Cloudflare for global performance
 - **Mobile Gallery**: Custom touch event handling for image galleries
 
 ## 📝 Content Management
